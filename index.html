@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eight Tiny Rules</title>
+  <meta name="description" content="An explorable explanation: eight tiny rules, one row of cells, and patterns that look like magic.">
+  <style>
+:root{
+  --bg:#0a0912; --ink:#f1eeff; --muted:#a39fba; --line:rgba(255,255,255,.12);
+  --glass:rgba(255,255,255,.045); --accent:#8b5cff; --accent2:#22d3ee; --pink:#ff4fd8;
+  --cellOn:#22d3ee; --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,rgba(139,92,255,.16),transparent 60%),
+  radial-gradient(900px 500px at -10% 30%,rgba(34,211,238,.10),transparent 60%),var(--bg);
+  color:var(--ink);font:17px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main,footer{max-width:960px;margin:0 auto;padding:0 18px}
+a{color:var(--accent2)}
+.small{font-size:.88rem;color:var(--muted)}
+code{background:rgba(255,255,255,.1);padding:1px 6px;border-radius:6px;font-size:.95em}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:min(86vh,760px);display:flex;align-items:center;overflow:hidden;
+  border-bottom:1px solid var(--line)}
+#heroBg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.hero-fade{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(10,9,18,.92) 0%,rgba(10,9,18,.70) 45%,rgba(10,9,18,.15) 100%),
+  linear-gradient(0deg,var(--bg) 0%,transparent 22%)}
+@media (max-width:700px){
+  .hero-fade{background:linear-gradient(180deg,rgba(10,9,18,.78) 0%,rgba(10,9,18,.72) 70%,var(--bg) 100%)}
+}
+.hero-inner{position:relative;max-width:960px;margin:0 auto;padding:80px 18px 120px;width:100%;pointer-events:none}
+.hero-inner a,.hero-inner .btn{pointer-events:auto}
+.eyebrow{text-transform:uppercase;letter-spacing:.18em;font-size:.78rem;color:var(--accent2);font-weight:700;margin:0 0 10px}
+h1{font-size:clamp(2.3rem,7vw,4.4rem);line-height:1.04;margin:0 0 18px;letter-spacing:-.03em;max-width:12em}
+.grad{background:linear-gradient(100deg,#22d3ee,#8b5cff,#ff4fd8,#22d3ee);background-size:250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 6s linear infinite}
+@keyframes slide{to{background-position:250% 0}}
+.lead{font-size:1.18rem;max-width:34em;color:#cfcae6}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:22px 0 10px}
+.hint{color:var(--muted);font-size:.92rem;max-width:22em}
+.live-tag{margin-top:20px}
+
+/* ---------- sections ---------- */
+h2{font-size:1.8rem;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:1.1rem;margin:24px 0 8px}
+section{padding:54px 0 10px;border-top:1px solid var(--line)}
+section p,section li{max-width:46em}
+.num{display:inline-grid;place-items:center;width:1.8em;height:1.8em;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--pink));color:#fff;font-size:.8em;margin-right:.45em;vertical-align:.08em;
+  box-shadow:0 0 18px rgba(139,92,255,.6)}
+.js .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}.grad{animation:none}}
+
+/* ---------- buttons ---------- */
+.btn{font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--glass);color:var(--ink);
+  padding:9px 16px;border-radius:999px;cursor:pointer;transition:transform .1s,box-shadow .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--accent2);box-shadow:0 6px 22px rgba(34,211,238,.18)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--pink));border:0;color:#fff;display:inline-block;
+  text-decoration:none;padding:13px 24px;box-shadow:0 8px 30px rgba(139,92,255,.5)}
+.btn.glow-btn{background:linear-gradient(135deg,var(--accent),#5b8cff);border:0;color:#fff;min-width:7.5em;
+  box-shadow:0 6px 24px rgba(139,92,255,.5)}
+.btn.ghost{color:var(--muted)}
+.btn[aria-pressed="true"]{border-color:var(--pink);box-shadow:0 0 18px rgba(255,79,216,.4)}
+.row,.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-weight:600;padding:7px 14px;border-radius:999px;border:1.5px solid var(--line);
+  background:var(--glass);color:var(--ink);cursor:pointer}
+.seg button:hover{border-color:var(--accent2)}
+.seg button.on{border-color:var(--accent);background:rgba(139,92,255,.25);box-shadow:0 0 14px rgba(139,92,255,.45)}
+.speed{display:flex;align-items:center;gap:8px;font-size:.95rem;color:var(--muted)}
+input[type=range]{accent-color:var(--accent);width:130px}
+
+/* ---------- cards ---------- */
+.card{border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:18px 0}
+.glass{background:var(--glass);backdrop-filter:blur(10px)}
+.out{font-weight:600;padding:11px 15px;border-radius:12px;background:rgba(255,255,255,.07);margin-top:12px;min-height:2.6em}
+.try{background:var(--glass);border:1px solid var(--line);border-radius:var(--radius);padding:6px 22px 14px;margin-top:20px}
+.try li{margin:7px 0}
+.challenges li{margin:10px 0}
+
+/* ---------- the 8 rule boxes ---------- */
+.rules{display:grid;grid-template-columns:repeat(8,1fr);gap:9px;margin:10px 0 6px}
+@media (max-width:560px){.rules{grid-template-columns:repeat(4,1fr)}}
+.rule{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 4px;border:1.5px solid var(--line);
+  border-radius:12px;background:rgba(255,255,255,.03);transition:box-shadow .2s,border-color .2s,transform .2s}
+.rule.active{border-color:var(--pink);box-shadow:0 0 22px rgba(255,79,216,.55);transform:translateY(-3px)}
+.trio,.result{display:flex}
+.cell{width:18px;height:18px;border:1.5px solid rgba(255,255,255,.55);background:transparent;border-radius:3px}
+.cell.on{background:var(--cellOn);border-color:var(--cellOn);box-shadow:0 0 12px var(--cellOn)}
+.trio .cell{width:14px;height:14px;border-radius:2px}
+.result button.cell{width:28px;height:28px;cursor:pointer;padding:0;border-radius:6px;outline-offset:3px;transition:transform .12s}
+.result button.cell:hover{transform:scale(1.18)}
+.arrow{font-size:.75rem;color:var(--muted);line-height:1}
+.numbers{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;margin-top:14px}
+.numbers input{font:inherit;width:5.4em;padding:6px 9px;border:1.5px solid var(--line);border-radius:9px;background:rgba(0,0,0,.35);color:var(--ink)}
+
+/* ---------- step demo ---------- */
+.step-label{margin:18px 0 6px;font-weight:600;color:#d9d4f2}
+.demo-row{display:grid;grid-template-columns:repeat(21,1fr);gap:3px;max-width:640px}
+.dcell{aspect-ratio:1;border-radius:5px;border:1.5px solid rgba(255,255,255,.35);background:transparent;padding:0;cursor:pointer;
+  transition:background .15s,box-shadow .15s,transform .15s}
+.dcell.on{background:var(--cellOn);border-color:var(--cellOn);box-shadow:0 0 10px var(--cellOn)}
+.dcell.hl{outline:2px solid var(--pink);outline-offset:1px;transform:scale(1.12);z-index:1}
+button.dcell.out-cell{cursor:help}
+
+/* ---------- main picture ---------- */
+.stage{position:relative;margin:16px 0 6px;border-radius:14px;overflow:visible}
+.stage canvas{display:block;width:100%;height:auto;border-radius:14px}
+#glow{position:absolute;inset:0;filter:blur(14px) saturate(1.4);opacity:.85;pointer-events:none}
+#world{position:relative;border:1px solid var(--line);cursor:crosshair;touch-action:none;background:#08070f}
+
+.meters{display:grid;gap:8px;margin:14px 0}
+.meter-row{display:grid;grid-template-columns:minmax(120px,260px) 1fr 3.4em;gap:12px;align-items:center;font-size:.9rem}
+.meter-row small{color:var(--muted)}
+@media (max-width:640px){.meter-row{grid-template-columns:1fr 3.4em}.meter-row .bar{grid-column:1 / -1;order:3}}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--pink));transition:width .2s}
+
+/* ---------- gallery ---------- */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:14px 0}
+.thumb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px;border:1.5px solid var(--line);
+  border-radius:10px;background:var(--glass);color:var(--muted);font:inherit;font-size:.75rem;cursor:pointer;
+  transition:transform .12s,border-color .12s,box-shadow .12s}
+.thumb canvas{width:100%;height:auto;border-radius:5px;background:#08070f}
+.thumb:hover{border-color:var(--accent2);transform:translateY(-3px) scale(1.04);box-shadow:0 8px 22px rgba(34,211,238,.25);color:var(--ink)}
+.thumb.on{border-color:var(--pink);box-shadow:0 0 18px rgba(255,79,216,.5);color:var(--ink)}
+
+footer{padding:44px 18px 70px;color:var(--muted);font-size:.9rem}
+
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <canvas id="heroBg" aria-hidden="true"></canvas>
+  <div class="hero-fade" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <p class="eyebrow">an explorable explanation</p>
+    <h1>Can <span class="grad">eight tiny rules</span> make something wild?</h1>
+    <p class="lead">A row of black and white cells. Eight simple rules. No drawing, no plan. The picture behind this text is being made by those rules right now.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#how">Start playing ↓</a>
+      <span class="hint">👆 Move your mouse or finger across the bottom of this screen to disturb it.</span>
+    </div>
+    <p class="small live-tag">Right now the background runs <b id="heroRule">Rule 30</b>.</p>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ 1. ONE STEP ============ -->
+<section id="how" class="reveal">
+  <h2><span class="num">1</span> One step at a time</h2>
+  <p>Our world is one row of cells. Each cell is <b>black</b> or <b>white</b>.</p>
+  <p>Time moves in steps. At each step, every cell looks at three cells: its left neighbor, itself, and its right neighbor. Three cells can be arranged in <b>8 ways</b>. So we need <b>8 rules</b>, one for each way.</p>
+
+  <div class="card glass">
+    <p class="small">The 8 rules. <b>Click the bottom cell of a box to flip it.</b></p>
+    <div id="rules1" class="rules" aria-label="The eight rules"></div>
+
+    <p class="step-label">① Click cells in the top row to set them.</p>
+    <div id="demoTop" class="demo-row" aria-label="Top row. Click cells to flip them."></div>
+    <p class="step-label">② Hover over a cell in the new row. See what it looked at.</p>
+    <div id="demoBottom" class="demo-row" aria-label="New row, made by the rules."></div>
+    <div id="demoNote" class="out" role="status" aria-live="polite">Hover over a cell in the new row.</div>
+  </div>
+</section>
+
+<!-- ============ 2. LAB ============ -->
+<section id="lab" class="reveal">
+  <h2><span class="num">2</span> Press play</h2>
+  <p>Now do that for every cell, again and again. Each new row is drawn <b>below</b> the last. Time goes down the page. <b>Press play and change the rules while it runs.</b></p>
+
+  <div class="card glass">
+    <div id="rules2" class="rules" aria-label="The eight rules. Click the bottom cell of a box to flip it."></div>
+
+    <div class="numbers">
+      <div>Rule number: <input id="num" type="number" min="0" max="255" value="30"></div>
+      <div class="small">In binary: <code id="bin">00011110</code></div>
+    </div>
+    <p class="small">Why a number? Read the 8 result cells from left to right as 1 (black) and 0 (white). That is a binary number, and it is the rule's name. Only 256 rules exist.</p>
+
+    <div class="stage">
+      <canvas id="glow" aria-hidden="true"></canvas>
+      <canvas id="world" aria-label="Rows of cells made by the rules. Click or drag to paint."></canvas>
+    </div>
+    <p class="small">Paused: click the first row to add or remove cells. Playing: drag to drop new black cells into the world and watch what they do.</p>
+
+    <div class="toolbar">
+      <button class="btn glow-btn" id="play">▶ Play</button>
+      <button class="btn" id="stepBtn">Step</button>
+      <label class="speed">Speed <input id="speed" type="range" min="2" max="60" value="18"></label>
+      <button class="btn ghost" id="startOne">One black cell</button>
+      <button class="btn ghost" id="startRandom">Random start</button>
+    </div>
+
+    <div class="toolbar">
+      <span class="small">Colors:</span>
+      <div class="seg" id="palettes">
+        <button data-pal="neon" class="on">Neon</button>
+        <button data-pal="sunset">Sunset</button>
+        <button data-pal="ocean">Ocean</button>
+        <button data-pal="ember">Ember</button>
+        <button data-pal="mono">Mono</button>
+      </div>
+    </div>
+
+    <div class="meters">
+      <div class="meter-row"><span>Activity <small>(cells that change each step)</small></span><div class="bar"><i id="actBar"></i></div><b id="actVal">0%</b></div>
+      <div class="meter-row"><span>Black cells</span><div class="bar"><i id="denBar"></i></div><b id="denVal">0%</b></div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn" id="saveImg">📸 Save as image</button>
+      <button class="btn" id="copyLink">🔗 Copy link to this rule</button>
+      <button class="btn" id="soundBtn" aria-pressed="false">🔇 Sound off</button>
+    </div>
+
+    <div id="note" class="out" role="status" aria-live="polite"></div>
+  </div>
+
+  <h3>Some rules with names</h3>
+  <div class="seg" id="presets">
+    <button data-rule="90">Rule 90</button>
+    <button data-rule="30">Rule 30</button>
+    <button data-rule="110">Rule 110</button>
+    <button data-rule="184">Rule 184</button>
+    <button data-rule="150">Rule 150</button>
+    <button data-rule="0">Rule 0</button>
+  </div>
+
+  <h3>Tools</h3>
+  <div class="row">
+    <button class="btn" id="mutate">🎲 Change one rule</button>
+    <button class="btn" id="randomRule">🔀 Random rule</button>
+    <button class="btn" id="mirror">↔ Mirror</button>
+    <button class="btn" id="opposite">◐ Swap black and white</button>
+  </div>
+  <p class="small"><b>Change one rule</b> flips exactly one box. Watch how much one box can change. <b>Mirror</b> swaps left and right. <b>Swap black and white</b> flips every color.</p>
+
+  <div class="try">
+    <h3>Things to try</h3>
+    <ul>
+      <li>Press play on Rule 90. A triangle inside a triangle appears. Nobody drew it.</li>
+      <li>Press play on Rule 30, then drag across the picture. Watch the chaos spread.</li>
+      <li>While it plays, click one rule box. The whole world changes direction.</li>
+      <li>Turn on sound. Each column makes a note when it is mostly black.</li>
+      <li>Press <b>Mirror</b> on Rule 30. What rule number do you get?</li>
+      <li>Try Rule 184 with a <b>Random start</b>. It acts like cars in traffic.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 3. ALL 256 ============ -->
+<section id="all" class="reveal">
+  <h2><span class="num">3</span> All 256 rules</h2>
+  <p>There are only 256 possible rules. Here is every one of them, starting from one black cell. <b>Click any rule to try it above.</b></p>
+  <p>Look closely. Most rules are boring. A few make patterns. A very few look like chaos.</p>
+  <div id="gallery" class="gallery"></div>
+</section>
+
+<!-- ============ 4. WHY ============ -->
+<section id="why" class="reveal">
+  <h2><span class="num">4</span> What is going on?</h2>
+  <p>Look at what we did <em>not</em> do. We never drew a triangle. We never wrote "make chaos." We only wrote 8 tiny rules about neighbors.</p>
+  <p>The big pictures come from the rules repeating again and again. This is called <b>emergence</b>. Simple rules can make something bigger than the rules themselves.</p>
+  <ul>
+    <li><b>Rule 30</b> looks random. Stephen Wolfram used it to make random numbers in the program Mathematica.</li>
+    <li><b>Rule 110</b> can, in theory, do any calculation a computer can do. Matthew Cook proved this.</li>
+    <li><b>Rule 184</b> is a simple model of cars on a road.</li>
+  </ul>
+  <p>You cannot always guess a rule's picture by reading the rule. Often the only way is to run it and look. That is why this page lets you play.</p>
+</section>
+
+<!-- ============ 5. CHALLENGES ============ -->
+<section id="challenges" class="reveal">
+  <h2><span class="num">5</span> Your turn</h2>
+  <ol class="challenges">
+    <li>Find a rule that draws a solid diagonal stripe.</li>
+    <li>Find a rule that keeps a pattern forever without growing.</li>
+    <li>Find two different rules that make mirror-image pictures.</li>
+    <li>Find the rule that looks the most chaotic to you. Is it Rule 30?</li>
+    <li>Make a picture you love, press <b>Save as image</b>, and share it.</li>
+  </ol>
+
+  <h3>Sources</h3>
+  <ul class="small">
+    <li>Stephen Wolfram, <i>A New Kind of Science</i> (2002).</li>
+    <li>Matthew Cook, "Universality in Elementary Cellular Automata" (2004).</li>
+    <li><a href="https://en.wikipedia.org/wiki/Elementary_cellular_automaton">Elementary cellular automaton on Wikipedia</a>.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <p>Made for <a href="https://explorables.hackclub.com">Hack Club Explorables</a>.</p>
+</footer>
+
+<script>
+/* Eight Tiny Rules: an explorable about elementary cellular automata.
+   A rule is a number from 0 to 255. Its 8 binary digits say what a cell
+   becomes for each of the 8 possible (left, me, right) patterns. */
+(function () {
+  'use strict';
+
+  /* ===================== the math (also used by tests) ===================== */
+  // next color of a cell, given the rule number and its neighbours
+  const next = (rule, l, c, r) => (rule >> (l * 4 + c * 2 + r)) & 1;
+
+  function simulate(rule, firstRow, w, rows) {
+    const grid = [firstRow];
+    for (let t = 1; t < rows; t++) {
+      const prev = grid[t - 1], row = new Array(w);
+      for (let i = 0; i < w; i++) {
+        row[i] = next(rule, prev[(i - 1 + w) % w], prev[i], prev[(i + 1) % w]);
+      }
+      grid.push(row);
+    }
+    return grid;
+  }
+  // the same rule, with left and right swapped
+  function mirrorRule(rule) {
+    let out = 0;
+    for (let p = 0; p < 8; p++) {
+      const l = (p >> 2) & 1, c = (p >> 1) & 1, r = p & 1;
+      if ((rule >> p) & 1) out |= 1 << (r * 4 + c * 2 + l);
+    }
+    return out;
+  }
+  // the same rule, with black and white swapped everywhere
+  function oppositeRule(rule) {
+    let out = 0;
+    for (let p = 0; p < 8; p++) if (!((rule >> (7 - p)) & 1)) out |= 1 << p;
+    return out;
+  }
+  if (typeof module === 'object' && module.exports) {
+    module.exports = { next, simulate, mirrorRule, oppositeRule };
+    return;
+  }
+
+  /* ============================== setup ============================== */
+  const $ = (s) => document.querySelector(s);
+  document.documentElement.classList.add('js');
+  const reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  const W = 161, ROWS = 72, CELL = 6;      // main picture
+  const TW = 41, TROWS = 30, TCELL = 2;    // gallery thumbnails
+  const BG = '#08070f';
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+
+  const single = (w) => { const a = new Array(w).fill(0); a[(w - 1) / 2] = 1; return a; };
+  const randomRow = (w) => Array.from({ length: w }, () => (Math.random() < 0.5 ? 1 : 0));
+
+  /* ============================== colors ============================== */
+  const hsl = (h, s, l) => 'hsl(' + (((Math.round(h) % 360) + 360) % 360) + ' ' + s + '% ' + Math.round(l) + '%)';
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const lut = (n, f) => Array.from({ length: n }, (_, k) => f(k / (n - 1)));
+  // idx returns 0..1: which color of the palette this cell gets
+  const PALS = {
+    neon:   { accent: '#22d3ee', lut: lut(64, (t) => hsl(lerp(175, 325, t), 100, 62)), idx: (t, i, age, w) => i / (w - 1) },
+    sunset: { accent: '#ff9a3c', lut: lut(64, (t) => hsl(48 - 140 * t, 95, 62)),       idx: (t, i, age, w, r) => t / (r - 1) },
+    ocean:  { accent: '#38bdf8', lut: lut(64, (t) => hsl(lerp(165, 235, t), 90, 60)),  idx: (t, i, age, w, r) => (i / (w - 1) + t / (r - 1)) / 2 },
+    ember:  { accent: '#ffb347', lut: lut(64, (t) => hsl(50 - 60 * t, 100, lerp(78, 42, t))), idx: (t, i, age) => Math.min(age - 1, 23) / 23 },
+    mono:   { accent: '#f1eeff', lut: ['#f1eeff'], idx: () => 0 },
+  };
+
+  function drawGrid(ctx, grid, cell, gap, pal, w, rows) {
+    ctx.fillStyle = BG;
+    ctx.fillRect(0, 0, w * cell, rows * cell);
+    const L = pal.lut, n = L.length, run = new Array(w).fill(0);
+    let last = null;
+    for (let t = 0; t < grid.length; t++) {
+      const row = grid[t];
+      for (let i = 0; i < w; i++) {
+        if (row[i]) {
+          run[i]++;
+          const v = pal.idx(t, i, run[i], w, rows);
+          const c = L[Math.min(n - 1, Math.max(0, Math.floor(v * n)))];
+          if (c !== last) { ctx.fillStyle = c; last = c; }
+          ctx.fillRect(i * cell + gap / 2, t * cell + gap / 2, cell - gap, cell - gap);
+        } else run[i] = 0;
+      }
+    }
+  }
+
+  /* ============================== state ============================== */
+  let rule = 30, palName = 'neon';
+  let first = single(W);
+  let grid = simulate(rule, first, W, ROWS);
+  let playing = false, speed = 18, stepCount = 0;
+
+  try {
+    const h = new URLSearchParams(location.hash.slice(1));
+    const r = parseInt(h.get('r'), 10);
+    if (r >= 0 && r <= 255) rule = r;
+    if (PALS[h.get('p')]) palName = h.get('p');
+  } catch (e) { /* ignore */ }
+
+  const NOTES = {
+    0: 'Rule 0: everything turns white. The world dies in one step.',
+    30: 'Rule 30: it looks random. Its middle column passes many randomness tests. Wolfram used it for random numbers in Mathematica.',
+    90: 'Rule 90: a triangle inside a triangle, over and over. This is the Sierpinski triangle, and it is also Pascal\'s triangle with only the odd numbers colored in.',
+    110: 'Rule 110: not simple and not random. Little shapes drift around and collide. In theory it can do any calculation a computer can.',
+    150: 'Rule 150: each cell becomes black if an odd number of the three cells are black. It makes a fancy triangle pattern.',
+    184: 'Rule 184: black cells act like cars. Try a random start and watch traffic jams move backwards.',
+    204: 'Rule 204: every cell copies itself. Nothing ever changes.',
+    255: 'Rule 255: everything turns black in one step.',
+  };
+  const setNote = (t) => { $('#note').textContent = t; };
+
+  /* ======================== the eight rule boxes ======================== */
+  const ruleUIs = [];
+  function buildRules(container) {
+    const ui = {};
+    container.innerHTML = '';
+    for (let p = 7; p >= 0; p--) {
+      const box = document.createElement('div');
+      box.className = 'rule';
+      const trio = document.createElement('div');
+      trio.className = 'trio';
+      [(p >> 2) & 1, (p >> 1) & 1, p & 1].forEach((v) => {
+        const c = document.createElement('div');
+        c.className = 'cell' + (v ? ' on' : '');
+        trio.appendChild(c);
+      });
+      const arrow = document.createElement('div');
+      arrow.className = 'arrow';
+      arrow.textContent = '▼';
+      const res = document.createElement('div');
+      res.className = 'result';
+      const btn = document.createElement('button');
+      btn.className = 'cell';
+      btn.setAttribute('aria-label', 'Rule for pattern ' + p.toString(2).padStart(3, '0') + '. Click to flip.');
+      btn.addEventListener('click', () => setRule(rule ^ (1 << p)));
+      res.appendChild(btn);
+      box.append(trio, arrow, res);
+      container.appendChild(box);
+      ui[p] = { box, btn };
+    }
+    ruleUIs.push(ui);
+  }
+  buildRules($('#rules1'));
+  buildRules($('#rules2'));
+
+  /* ====================== section 1: one-step demo ====================== */
+  const D = 21;
+  const demoTop = new Array(D).fill(0); demoTop[(D - 1) / 2] = 1;
+  const topEl = $('#demoTop'), botEl = $('#demoBottom');
+  const topCells = [], botCells = [];
+  const sq = (v) => (v ? '⬛' : '⬜');
+  const demoDefault = 'Hover over a cell in the new row.';
+  const demoBottomRow = () => demoTop.map((c, i) => next(rule, demoTop[(i - 1 + D) % D], c, demoTop[(i + 1) % D]));
+
+  function demoClear() {
+    topCells.concat(botCells).forEach((c) => c.classList.remove('hl'));
+    ruleUIs.forEach((ui) => { for (let p = 0; p < 8; p++) ui[p].box.classList.remove('active'); });
+    $('#demoNote').textContent = demoDefault;
+  }
+  function demoShow(i) {
+    demoClear();
+    const li = (i - 1 + D) % D, ri = (i + 1) % D;
+    const l = demoTop[li], c = demoTop[i], r = demoTop[ri];
+    [li, i, ri].forEach((k) => topCells[k].classList.add('hl'));
+    botCells[i].classList.add('hl');
+    const p = l * 4 + c * 2 + r;
+    ruleUIs.forEach((ui) => ui[p].box.classList.add('active'));
+    $('#demoNote').textContent = 'This cell looked at ' + sq(l) + sq(c) + sq(r) +
+      '. The rule box for that pattern says: ' + (next(rule, l, c, r) ? 'black ⬛' : 'white ⬜') + '.';
+  }
+  function demoRender() {
+    const bottom = demoBottomRow();
+    for (let i = 0; i < D; i++) {
+      topCells[i].classList.toggle('on', !!demoTop[i]);
+      botCells[i].classList.toggle('on', !!bottom[i]);
+    }
+  }
+  for (let i = 0; i < D; i++) {
+    const t = document.createElement('button');
+    t.className = 'dcell';
+    t.setAttribute('aria-label', 'Top row cell ' + (i + 1) + '. Click to flip.');
+    t.addEventListener('click', () => { demoTop[i] = 1 - demoTop[i]; demoRender(); });
+    topEl.appendChild(t); topCells.push(t);
+    const b = document.createElement('button');
+    b.className = 'dcell out-cell';
+    b.setAttribute('aria-label', 'New row cell ' + (i + 1) + '. Hover to see which cells it looked at.');
+    ['mouseenter', 'focus'].forEach((ev) => b.addEventListener(ev, () => demoShow(i)));
+    ['mouseleave', 'blur'].forEach((ev) => b.addEventListener(ev, demoClear));
+    botEl.appendChild(b); botCells.push(b);
+  }
+
+  /* ========================== the main picture ========================== */
+  const cv = $('#world'), glow = $('#glow');
+  const VW = W * CELL, VH = ROWS * CELL;
+  [cv, glow].forEach((c) => { c.width = VW * dpr; c.height = VH * dpr; });
+  const buf = document.createElement('canvas');
+  buf.width = VW * dpr; buf.height = VH * dpr;
+  const bctx = buf.getContext('2d');
+  bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  function updateMeters() {
+    const n = grid.length;
+    let act = 0, cnt = 0;
+    for (let k = Math.max(1, n - 12); k < n; k++) {
+      let ch = 0;
+      for (let i = 0; i < W; i++) if (grid[k][i] !== grid[k - 1][i]) ch++;
+      act += ch / W; cnt++;
+    }
+    act = cnt ? act / cnt : 0;
+    let black = 0;
+    for (let t = 0; t < n; t++) for (let i = 0; i < W; i++) black += grid[t][i];
+    const den = black / (n * W);
+    $('#actBar').style.width = Math.round(act * 100) + '%';
+    $('#actVal').textContent = Math.round(act * 100) + '%';
+    $('#denBar').style.width = Math.round(den * 100) + '%';
+    $('#denVal').textContent = Math.round(den * 100) + '%';
+  }
+  function draw() {
+    drawGrid(bctx, grid, CELL, 1, PALS[palName], W, ROWS);
+    [cv, glow].forEach((c) => {
+      const x = c.getContext('2d');
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.drawImage(buf, 0, 0);
+    });
+    updateMeters();
+  }
+
+  function stepOnce() {
+    const last = grid[grid.length - 1], row = new Array(W);
+    for (let i = 0; i < W; i++) row[i] = next(rule, last[(i - 1 + W) % W], last[i], last[(i + 1) % W]);
+    grid.push(row);
+    if (grid.length > ROWS) grid.shift();
+    stepCount++;
+    if (soundOn && stepCount % 3 === 0) playNotes(row);
+  }
+
+  let acc = 0, lastTs = 0;
+  function loop(ts) {
+    const dt = Math.min(0.1, (ts - lastTs) / 1000 || 0);
+    lastTs = ts;
+    if (playing) {
+      acc += dt * speed;
+      let n = 0;
+      while (acc >= 1 && n < 12) { stepOnce(); acc -= 1; n++; }
+      if (n) draw();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  function setPlaying(p) {
+    playing = p;
+    $('#play').textContent = p ? '⏸ Pause' : '▶ Play';
+  }
+
+  /* ============================ gallery ============================ */
+  const galleryEl = $('#gallery');
+  const thumbs = [], thumbCtx = [], thumbGrids = [];
+  for (let r = 0; r < 256; r++) {
+    const b = document.createElement('button');
+    b.className = 'thumb';
+    b.setAttribute('aria-label', 'Try rule ' + r);
+    const c = document.createElement('canvas');
+    c.width = TW * TCELL; c.height = TROWS * TCELL;
+    thumbCtx.push(c.getContext('2d'));
+    thumbGrids.push(simulate(r, single(TW), TW, TROWS));
+    const label = document.createElement('span');
+    label.textContent = r;
+    b.append(c, label);
+    b.addEventListener('click', () => {
+      first = first.slice();
+      setRule(r);
+      $('#lab').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    galleryEl.appendChild(b);
+    thumbs.push(b);
+  }
+  function drawThumbs() {
+    for (let r = 0; r < 256; r++) drawGrid(thumbCtx[r], thumbGrids[r], TCELL, 0, PALS[palName], TW, TROWS);
+  }
+
+  /* ========================== update everything ========================== */
+  function writeHash() {
+    try { history.replaceState(null, '', '#r=' + rule + '&p=' + palName); } catch (e) { /* file:// */ }
+  }
+  function setRule(r, opt) {
+    opt = opt || {};
+    rule = ((r % 256) + 256) % 256;
+    ruleUIs.forEach((ui) => { for (let p = 0; p < 8; p++) ui[p].btn.classList.toggle('on', ((rule >> p) & 1) === 1); });
+    $('#num').value = rule;
+    $('#bin').textContent = rule.toString(2).padStart(8, '0');
+    demoRender();
+    if (!playing || opt.rebuild) { grid = simulate(rule, first, W, ROWS); draw(); }
+    setNote(NOTES[rule] || 'Rule ' + rule + ': no famous name. Does it look boring, patterned, or wild?');
+    thumbs.forEach((t, i) => t.classList.toggle('on', i === rule));
+    document.querySelectorAll('#presets button').forEach((b) => b.classList.toggle('on', +b.dataset.rule === rule));
+    writeHash();
+  }
+  function setPalette(name) {
+    palName = name;
+    document.documentElement.style.setProperty('--cellOn', PALS[name].accent);
+    document.querySelectorAll('#palettes button').forEach((b) => b.classList.toggle('on', b.dataset.pal === name));
+    draw(); drawThumbs(); writeHash();
+  }
+
+  /* ============================== controls ============================== */
+  $('#num').addEventListener('input', (e) => {
+    const v = parseInt(e.target.value, 10);
+    if (!isNaN(v) && v >= 0 && v <= 255) setRule(v);
+  });
+  $('#presets').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const r = +b.dataset.rule;
+    first = r === 184 ? randomRow(W) : single(W); // traffic needs many cars to start
+    setRule(r, { rebuild: true });
+  });
+  $('#palettes').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (b) setPalette(b.dataset.pal);
+  });
+  $('#play').addEventListener('click', () => setPlaying(!playing));
+  $('#stepBtn').addEventListener('click', () => { setPlaying(false); stepOnce(); draw(); });
+  $('#speed').addEventListener('input', (e) => { speed = +e.target.value; });
+  $('#startOne').addEventListener('click', () => { first = single(W); setRule(rule, { rebuild: true }); });
+  $('#startRandom').addEventListener('click', () => { first = randomRow(W); setRule(rule, { rebuild: true }); });
+  $('#mutate').addEventListener('click', () => setRule(rule ^ (1 << Math.floor(Math.random() * 8))));
+  $('#randomRule').addEventListener('click', () => setRule(Math.floor(Math.random() * 256)));
+  $('#mirror').addEventListener('click', () => {
+    const m = mirrorRule(rule), same = m === rule;
+    setRule(m);
+    setNote(same
+      ? 'Mirror: this rule is its own mirror image, so nothing changed.'
+      : 'Mirror: left and right swapped, so you get rule ' + m + '. With a one-cell start, the picture is flipped left to right.');
+  });
+  $('#opposite').addEventListener('click', () => {
+    const o = oppositeRule(rule), inv = (r) => r.map((v) => 1 - v);
+    first = inv(first);
+    if (playing) grid = grid.map(inv);
+    setRule(o, { rebuild: !playing });
+    if (playing) draw();
+    setNote('Black and white swapped: this is rule ' + o + '. You get the same picture with opposite colors.');
+  });
+
+  // painting on the picture
+  const colAt = (e) => {
+    const r = cv.getBoundingClientRect();
+    return Math.max(0, Math.min(W - 1, Math.floor((e.clientX - r.left) / r.width * W)));
+  };
+  let dragging = false, paintVal = 1;
+  function drop(c) {
+    const row = grid[grid.length - 1];
+    for (let d = -1; d <= 1; d++) row[(c + d + W) % W] = 1;
+    draw();
+  }
+  cv.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    cv.setPointerCapture(e.pointerId);
+    const c = colAt(e);
+    if (playing) drop(c);
+    else {
+      first = first.slice();
+      paintVal = 1 - first[c];
+      first[c] = paintVal;
+      setRule(rule, { rebuild: true });
+    }
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const c = colAt(e);
+    if (playing) drop(c);
+    else if (first[c] !== paintVal) { first[c] = paintVal; setRule(rule, { rebuild: true }); }
+  });
+  ['pointerup', 'pointercancel'].forEach((ev) => cv.addEventListener(ev, () => { dragging = false; }));
+
+  /* ============================== sound ============================== */
+  let audio = null, soundOn = false;
+  const HZ = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
+  function playNotes(row) {
+    if (!audio) return;
+    const band = Math.floor(W / 8), now = audio.currentTime;
+    for (let b = 0; b < 8; b++) {
+      let s = 0;
+      for (let i = b * band; i < (b + 1) * band; i++) s += row[i];
+      if (s / band > 0.5) {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = 'triangle'; o.frequency.value = HZ[b];
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(0.04, now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+        o.connect(g); g.connect(audio.destination);
+        o.start(now); o.stop(now + 0.25);
+      }
+    }
+  }
+  $('#soundBtn').addEventListener('click', () => {
+    soundOn = !soundOn;
+    if (soundOn && !audio) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audio = new AC();
+    }
+    if (audio && audio.state === 'suspended') audio.resume();
+    $('#soundBtn').textContent = soundOn ? '🔊 Sound on' : '🔇 Sound off';
+    $('#soundBtn').setAttribute('aria-pressed', soundOn);
+    if (soundOn && !playing) setPlaying(true);
+  });
+
+  /* ======================== save image / share ======================== */
+  $('#saveImg').addEventListener('click', () => {
+    const pad = 56 * dpr, out = document.createElement('canvas');
+    out.width = buf.width; out.height = buf.height + pad;
+    const x = out.getContext('2d');
+    x.fillStyle = BG; x.fillRect(0, 0, out.width, out.height);
+    x.drawImage(buf, 0, 0);
+    x.fillStyle = '#f1eeff';
+    x.font = (18 * dpr) + 'px system-ui, sans-serif';
+    x.textBaseline = 'middle';
+    x.fillText('Rule ' + rule + '  ·  Eight Tiny Rules', 14 * dpr, buf.height + pad / 2);
+    out.toBlob((blob) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'rule-' + rule + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    });
+    setNote('Saved rule ' + rule + ' as an image. Check your downloads.');
+  });
+  $('#copyLink').addEventListener('click', () => {
+    writeHash();
+    const url = location.href;
+    const done = () => setNote('Link copied! Anyone who opens it lands on rule ' + rule + '.');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, () => window.prompt('Copy this link:', url));
+    else window.prompt('Copy this link:', url);
+  });
+
+  /* ============================ hero background ============================ */
+  (function hero() {
+    const hc = $('#heroBg'), hx = hc.getContext('2d'), HC = 8;
+    const HERO_RULES = [30, 90, 110, 54, 150, 45, 60, 22];
+    let cols = 1, rows = 1, hgrid = [], hrule = 30, hi = 0, visible = true, acc2 = 0, last2 = 0;
+    const neon = PALS.neon.lut;
+
+    function seed() {
+      const f = Array.from({ length: cols }, () => (Math.random() < 0.04 ? 1 : 0));
+      f[Math.floor(cols / 2)] = 1;
+      hgrid = simulate(hrule, f, cols, rows);
+      render();
+    }
+    function resize() {
+      const r = hc.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
+      hc.width = Math.max(1, Math.round(r.width * d)); hc.height = Math.max(1, Math.round(r.height * d));
+      hx.setTransform(d, 0, 0, d, 0, 0);
+      cols = Math.max(8, Math.ceil(r.width / HC)); rows = Math.max(8, Math.ceil(r.height / HC));
+      seed();
+    }
+    function render() {
+      hx.fillStyle = BG; hx.fillRect(0, 0, cols * HC, rows * HC);
+      let lastC = null;
+      for (let t = 0; t < hgrid.length; t++) {
+        for (let i = 0; i < cols; i++) {
+          if (hgrid[t][i]) {
+            const c = neon[Math.floor(i / (cols - 1) * 63)];
+            if (c !== lastC) { hx.fillStyle = c; lastC = c; }
+            hx.fillRect(i * HC + 0.5, t * HC + 0.5, HC - 1, HC - 1);
+          }
+        }
+      }
+    }
+    function stepHero() {
+      const last = hgrid[hgrid.length - 1], row = new Array(cols);
+      let any = 0;
+      for (let i = 0; i < cols; i++) { row[i] = next(hrule, last[(i - 1 + cols) % cols], last[i], last[(i + 1) % cols]); any += row[i]; }
+      if (!any) row[Math.floor(Math.random() * cols)] = 1; // never let it die
+      hgrid.push(row); hgrid.shift();
+    }
+    function tick(ts) {
+      const dt = Math.min(0.1, (ts - last2) / 1000 || 0);
+      last2 = ts;
+      if (visible && !reduceMotion) {
+        acc2 += dt * 16;
+        if (acc2 >= 1) { while (acc2 >= 1) { stepHero(); acc2 -= 1; } render(); }
+      }
+      requestAnimationFrame(tick);
+    }
+    function poke(e) {
+      const r = hc.getBoundingClientRect();
+      const c = Math.floor((e.clientX - r.left) / HC);
+      const row = hgrid[hgrid.length - 1];
+      for (let d = -2; d <= 2; d++) { const k = c + d; if (k >= 0 && k < cols) row[k] = 1; }
+    }
+    hc.addEventListener('pointermove', poke);
+    hc.addEventListener('pointerdown', poke);
+    window.addEventListener('resize', resize);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((en) => { visible = en[0].isIntersecting; }).observe(hc);
+    }
+    // switch the background rule every so often
+    if (!reduceMotion) {
+      setInterval(() => {
+        hi = (hi + 1) % HERO_RULES.length; hrule = HERO_RULES[hi];
+        $('#heroRule').textContent = 'Rule ' + hrule;
+      }, 14000);
+    }
+    resize();
+    requestAnimationFrame(tick);
+  })();
+
+  /* ============================ scroll reveal ============================ */
+  const reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: 0.08 });
+    reveals.forEach((el) => io.observe(el));
+  } else reveals.forEach((el) => el.classList.add('in'));
+
+  /* ================================ go ================================ */
+  document.documentElement.style.setProperty('--cellOn', PALS[palName].accent);
+  setPalette(palName);
+  setRule(rule, { rebuild: true });
+})();
+
+</script>
+</body>
+</html>
